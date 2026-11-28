@@ -1,0 +1,13 @@
+#+title: emacslisten-garage.el
+
+This repository contains a bunch of unpolished configuration related
+to [[https://emacslisten.org][Emacslisten]].  It contains experiments, useful but unpolished
+languages, tooling that relies on internal details of Emacslisten,
+usage of experimental features, and probably some broken
+functionality.  The functionality herein assumes you have all of
+Emacslisten's packages installed already.
+
+You may use this configuration for learning how Emacslisten can be
+extended, or perhaps for borrowing some interesting ideas.  The code
+here may change according to my arbitrary whims, so use at your own
+risk!
