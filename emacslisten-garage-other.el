@@ -1,5 +1,14 @@
 ;; -*- lexical-binding: t; -*-
 
+(defmacro emacslisten-garage-with-supressed-sleep (&rest body)
+  "Run BODY with `phony-sleep-mode' disabled."
+  (let ((sleep-symbol (make-symbol "sleep-mode")))
+    `(let ((,sleep-symbol phony-sleep-mode))
+       (phony-sleep-mode -1)
+       (unwind-protect
+           (progn ,@body)
+         (phony-sleep-mode (if ,sleep-symbol 1 -1))))))
+
 (defun my/mimic ()
   ;; FIXME: Depends on vertico
   (interactive)
@@ -50,20 +59,19 @@
             (while t
               (cl-block loop
                 (setq prompt-start-time (current-time))
-                (let* ((token
+                (let* ((wants
+                        (emacslisten-garage-with-supressed-sleep
+                         (phony-parser--wants parser)))
+                       (token
                         (completing-read
                          (concat
-                          (if (memq phony-parser--wants-any-token
-                                    (phony-parser--wants parser))
+                          (if (memq phony-parser--wants-any-token wants)
                               "(*) "
                             "")
                           (string-join (reverse input-so-far) " ")
                           ": ")
-                         (seq-filter
-                          #'stringp
-                          (phony-parser--wants parser))
-                         nil (not (memq phony-parser--wants-any-token
-                                        (phony-parser--wants parser)))
+                         (seq-filter #'stringp wants)
+                         nil (not (memq phony-parser--wants-any-token wants))
                          initial-input)))
                   (when undo
                     (setq undo nil)
@@ -76,8 +84,9 @@
                   (push token input-so-far)
                   (push parser parser-history)
                   (setq parser (phony-parser--step parser token))))))
-          (phony-evaluate
-           (string-join (nreverse input-so-far) " ")))
+          (emacslisten-garage-with-supressed-sleep
+           (phony-evaluate
+            (string-join (nreverse input-so-far) " "))))
       (funcall cleanup-transient-map))))
 
 (defvar my/talon-debug-next-expression nil)
