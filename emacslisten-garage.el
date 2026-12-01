@@ -37,7 +37,6 @@
 (defvar my/isearch-passthrough-functions nil
   "List of functions for which isearch shouldn't exit when invoked.")
 
-(require 'emacslisten-garage-ordinals)
 (require 'emacslisten-garage-directions)
 (require 'emacslisten-garage-keys)
 (require 'emacslisten-garage-text)
